@@ -12,3 +12,7 @@ The project follows Semantic Versioning.
 - CMake, tests, MIT license, NOTICE, and CI workflow.
 - Demo visual pass: Chinese/CJK font loading, Font Awesome icon font merging,
   borderless title bar, refined sidebar selection, and distinct panel surfaces.
+- Reference-driven DX11 demo redraw for the 1280x720 ChapFluent screenshots,
+  including custom title bar, sidebar, cards, rows, tabs, toggles, sliders,
+  buttons, InfoBars, and color pages without leaking default ImGui controls.
+- Local visual validation scripts for capture and image-difference reports.

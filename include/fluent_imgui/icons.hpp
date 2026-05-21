@@ -24,5 +24,22 @@ inline constexpr const char* Info = "\xef\x84\xa9";
 inline constexpr const char* Warning = "\xef\x81\xb1";
 inline constexpr const char* PaperPlane = "\xef\x87\x98";
 inline constexpr const char* Edit = "\xef\x81\x84";
+inline constexpr const char* Spinner = "\xef\x84\x90";
+inline constexpr const char* Gauge = "\xef\x98\xa5";
+inline constexpr const char* Memory = "\xef\x94\xb8";
+inline constexpr const char* CircleHalfStroke = "\xef\x81\x82";
+inline constexpr const char* CodeBranch = "\xef\x84\xa6";
+inline constexpr const char* Bars = "\xef\x83\x89";
+inline constexpr const char* WandMagicSparkles = "\xef\x83\x90";
+inline constexpr const char* Keyboard = "\xef\x84\x9c";
+inline constexpr const char* List = "\xef\x80\xba";
+inline constexpr const char* CircleDot = "\xef\x86\x92";
+inline constexpr const char* Moon = "\xef\x86\x86";
+inline constexpr const char* Comment = "\xef\x81\xb5";
+inline constexpr const char* Wifi = "\xef\x87\xab";
+inline constexpr const char* Signal = "\xef\x80\x92";
+inline constexpr const char* Plane = "\xef\x81\xb2";
+inline constexpr const char* Display = "\xef\x84\x88";
+inline constexpr const char* Icons = "\xef\xa1\xad";
 
 } // namespace fluent_imgui::icons

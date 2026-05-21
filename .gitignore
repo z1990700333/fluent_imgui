@@ -24,3 +24,6 @@ CMakeUserPresets.json
 # Demo runtime state
 fluent_imgui_demo_settings.json
 imgui.ini
+visual_refs/
+visual_captures/
+visual_report/

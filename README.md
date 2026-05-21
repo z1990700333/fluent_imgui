@@ -27,6 +27,17 @@ Windows. The regular shell may not expose `cl.exe` on `PATH`.
 - `FLUENT_IMGUI_INSTALL=OFF`: keeps install rules disabled by default while the
   bundled Dear ImGui dependency is managed through FetchContent.
 
+## Visual validation
+
+The DX11 demo is drawn against a fixed `1280x720` golden viewport. Local
+third-party screenshots should be placed in an untracked `visual_refs/` folder
+as `01.png` through `08.png`.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\capture_demo.ps1 -ExePath .\build\Release\fluent_imgui_demo_dx11.exe -OutDir .\visual_captures
+powershell -ExecutionPolicy Bypass -File .\tools\compare_visuals.ps1 -ReferenceDir .\visual_refs -CaptureDir .\visual_captures -ReportDir .\visual_report
+```
+
 ## Version
 
 The initial development version is `0.1.0`. Public headers expose the generated
