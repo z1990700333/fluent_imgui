@@ -1,6 +1,7 @@
 #include "fluent_imgui/toast.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 namespace fluent_imgui {
 namespace {
@@ -18,6 +19,12 @@ SystemColor ToSystemColor(ToastType type)
     default:
         return SystemColor::Info;
     }
+}
+
+float EaseOutCubic(float value)
+{
+    const float t = std::clamp(value, 0.0F, 1.0F);
+    return 1.0F - std::pow(1.0F - t, 3.0F);
 }
 
 } // namespace
@@ -58,8 +65,11 @@ void ToastManager::Render(const Theme& theme, const ImVec2& anchor)
     for (std::size_t i = 0; i < toasts_.size(); ++i) {
         const Toast& toast = toasts_[i];
         const float remaining = std::max(0.0F, toast.duration_seconds - toast.age_seconds);
-        const float fade = std::clamp(remaining / 0.25F, 0.0F, 1.0F);
-        const ImVec2 toast_pos(position.x, position.y + y_offset);
+        const float in_t = EaseOutCubic(toast.age_seconds / 0.18F);
+        const float out_t = std::clamp(remaining / 0.18F, 0.0F, 1.0F);
+        const float fade = std::min(in_t, out_t);
+        const float slide = (1.0F - in_t) * 18.0F;
+        const ImVec2 toast_pos(position.x + (anchor.x < 0.0F ? slide : -slide), position.y + y_offset);
 
         ImGui::SetNextWindowPos(toast_pos, ImGuiCond_Always, ImVec2(anchor.x < 0.0F ? 1.0F : 0.0F, 0.0F));
         ImGui::SetNextWindowSize(ImVec2(360.0F * theme.dpi_scale, 0.0F), ImGuiCond_Always);

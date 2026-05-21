@@ -81,11 +81,28 @@ void TestAnimation()
     animations.BeginFrame(1.0F / 60.0F);
     const float second = animations.Progress(100, 1.0F, 10.0F);
     Expect(second > first, "animation advances");
-    Expect(animations.Size() == 1, "animation state count");
+    const float other = animations.Progress(101, 0.5F, 10.0F);
+    Expect(other > 0.0F && other < 0.5F, "animation second id");
+    Expect(animations.Size() == 2, "animation state count");
+
+    animations.BeginFrame(1.0F / 60.0F);
+    const float reverse = animations.Progress(100, 0.0F, 10.0F);
+    Expect(reverse < second, "animation reverses");
 
     animations.BeginFrame(4.0F);
     animations.Prune(0.1F);
     Expect(animations.Size() == 0, "animation prune");
+}
+
+void TestToast()
+{
+    fluent_imgui::ToastManager toasts;
+    toasts.Show(fluent_imgui::ToastType::Success, "saved", "message", 0.5F);
+    Expect(toasts.Count() == 1, "toast show count");
+    toasts.Tick(0.2F);
+    Expect(!toasts.Empty(), "toast remains during duration");
+    toasts.Tick(0.4F);
+    Expect(toasts.Empty(), "toast expires");
 }
 
 void TestWidgetsWithoutRenderer()
@@ -151,6 +168,7 @@ int main()
     TestTheme();
     TestSettings();
     TestAnimation();
+    TestToast();
     TestWidgetsWithoutRenderer();
     std::cout << "fluent_imgui tests passed\n";
     return 0;

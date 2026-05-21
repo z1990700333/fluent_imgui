@@ -16,3 +16,5 @@ The project follows Semantic Versioning.
   including custom title bar, sidebar, cards, rows, tabs, toggles, sliders,
   buttons, InfoBars, and color pages without leaking default ImGui controls.
 - Local visual validation scripts for capture and image-difference reports.
+- Fluent motion pass for public widgets and the DX11 demo, covering hover,
+  press, selected, value, toast, tooltip, dialog, and page-transition feedback.
