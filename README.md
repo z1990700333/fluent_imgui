@@ -22,6 +22,8 @@ Windows. The regular shell may not expose `cl.exe` on `PATH`.
 - `FLUENT_IMGUI_USE_SYSTEM_IMGUI=OFF`: uses the pinned bundled Dear ImGui
   source. Set to `ON` only when your toolchain provides an `imgui::imgui` or
   `imgui` CMake target.
+- The demo fetches Font Awesome Free `6.7.2` and merges `fa-solid-900.ttf` into
+  the ImGui atlas so sidebar/action icons do not render as missing glyphs.
 - `FLUENT_IMGUI_INSTALL=OFF`: keeps install rules disabled by default while the
   bundled Dear ImGui dependency is managed through FetchContent.
 

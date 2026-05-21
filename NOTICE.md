@@ -11,7 +11,7 @@ or image assets from any commercial UI package.
   Dear ImGui is licensed under the MIT License.
 - nlohmann/json, fetched from https://github.com/nlohmann/json at tag
   `v3.12.0`. nlohmann/json is licensed under the MIT License.
-- Font Awesome icon names/codepoints are referenced for user-provided icon font
-  integration. This repository does not bundle Font Awesome font files. Font
-  Awesome Free is available from https://fontawesome.com/ under its published
-  licenses.
+- Font Awesome Free is fetched for the DirectX 11 demo from
+  https://github.com/FortAwesome/Font-Awesome at tag `6.7.2`; the repository
+  itself does not commit Font Awesome font files. Font Awesome Free is available
+  from https://fontawesome.com/ under its published licenses.

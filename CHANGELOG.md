@@ -10,3 +10,5 @@ The project follows Semantic Versioning.
 - Fluent-inspired theme, animation, layout, widget, toast, and settings modules.
 - Windows DirectX 11 demo application.
 - CMake, tests, MIT license, NOTICE, and CI workflow.
+- Demo visual pass: Chinese/CJK font loading, Font Awesome icon font merging,
+  borderless title bar, refined sidebar selection, and distinct panel surfaces.

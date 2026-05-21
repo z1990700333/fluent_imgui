@@ -109,6 +109,15 @@ if(FLUENT_IMGUI_BUILD_DEMO)
             message(FATAL_ERROR "DX11 demo currently requires the bundled ImGui backend sources. Configure with FLUENT_IMGUI_USE_SYSTEM_IMGUI=OFF.")
         endif()
 
+        FetchContent_Declare(
+            font_awesome
+            GIT_REPOSITORY https://github.com/FortAwesome/Font-Awesome.git
+            GIT_TAG 6.7.2
+            GIT_SHALLOW TRUE
+        )
+        FetchContent_MakeAvailable(font_awesome)
+        set(FLUENT_IMGUI_FONT_AWESOME_SOLID "${font_awesome_SOURCE_DIR}/webfonts/fa-solid-900.ttf")
+
         add_executable(fluent_imgui_demo_dx11 WIN32
             examples/dx11_demo/main.cpp
             ${imgui_SOURCE_DIR}/backends/imgui_impl_dx11.cpp
@@ -124,6 +133,9 @@ if(FLUENT_IMGUI_BUILD_DEMO)
             dxgi
         )
         target_compile_features(fluent_imgui_demo_dx11 PRIVATE cxx_std_20)
+        target_compile_definitions(fluent_imgui_demo_dx11 PRIVATE
+            FLUENT_IMGUI_FONT_AWESOME_PATH="${FLUENT_IMGUI_FONT_AWESOME_SOLID}"
+        )
         if(MSVC)
             target_compile_options(fluent_imgui_demo_dx11 PRIVATE /W4 /permissive- /utf-8)
         endif()

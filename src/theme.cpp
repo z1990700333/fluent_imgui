@@ -106,7 +106,7 @@ void Theme::ApplyToImGuiStyle() const
     colors[ImGuiCol_Text] = palette.text_primary;
     colors[ImGuiCol_TextDisabled] = palette.text_disabled;
     colors[ImGuiCol_WindowBg] = palette.window_bg;
-    colors[ImGuiCol_ChildBg] = palette.panel_bg;
+    colors[ImGuiCol_ChildBg] = palette.window_bg;
     colors[ImGuiCol_PopupBg] = palette.panel_bg;
     colors[ImGuiCol_Border] = palette.border;
     colors[ImGuiCol_FrameBg] = mode == ThemeMode::Dark ? Rgba(80, 80, 80) : Rgba(235, 235, 235);

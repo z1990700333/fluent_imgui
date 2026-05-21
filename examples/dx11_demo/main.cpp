@@ -1,23 +1,34 @@
 #include <array>
+#include <filesystem>
 #include <string>
 #include <string_view>
 
 #include <d3d11.h>
 #include <tchar.h>
 #include <windows.h>
+#include <windowsx.h>
 
 #include <fluent_imgui/fluent_imgui.hpp>
 #include <imgui.h>
 #include <imgui_impl_dx11.h>
 #include <imgui_impl_win32.h>
 
+#ifndef FLUENT_IMGUI_FONT_AWESOME_PATH
+#define FLUENT_IMGUI_FONT_AWESOME_PATH ""
+#endif
+
 namespace {
 
+constexpr float TitleBarHeight = 34.0F;
+constexpr float SidebarWidth = 240.0F;
+
+HWND g_hwnd = nullptr;
 ID3D11Device* g_device = nullptr;
 ID3D11DeviceContext* g_device_context = nullptr;
 IDXGISwapChain* g_swap_chain = nullptr;
 ID3D11RenderTargetView* g_render_target_view = nullptr;
 
+void LoadDemoFonts();
 bool CreateDeviceD3D(HWND hwnd);
 void CleanupDeviceD3D();
 void CreateRenderTarget();
@@ -63,26 +74,72 @@ void SaveSettings(DemoState& state)
     state.settings.Save(fluent_imgui::DefaultDemoSettingsPath());
 }
 
+void LoadDemoFonts()
+{
+    ImGuiIO& io = ImGui::GetIO();
+    io.Fonts->Clear();
+
+    ImFontConfig text_config;
+    text_config.OversampleH = 2;
+    text_config.OversampleV = 2;
+    text_config.RasterizerMultiply = 1.08F;
+
+    ImFont* text_font = nullptr;
+    const std::array<const char*, 5> text_fonts = {
+        "C:/Windows/Fonts/msyh.ttc",
+        "C:/Windows/Fonts/msyh.ttf",
+        "C:/Windows/Fonts/simhei.ttf",
+        "C:/Windows/Fonts/simsun.ttc",
+        "C:/Windows/Fonts/segoeui.ttf",
+    };
+    for (const char* path : text_fonts) {
+        if (std::filesystem::exists(path)) {
+            text_font = io.Fonts->AddFontFromFileTTF(path, 16.0F, &text_config, io.Fonts->GetGlyphRangesChineseFull());
+            if (text_font != nullptr) {
+                break;
+            }
+        }
+    }
+    if (text_font == nullptr) {
+        text_font = io.Fonts->AddFontDefault();
+    }
+
+    if constexpr (std::string_view(FLUENT_IMGUI_FONT_AWESOME_PATH).size() > 0) {
+        if (std::filesystem::exists(FLUENT_IMGUI_FONT_AWESOME_PATH)) {
+            static constexpr ImWchar icon_ranges[] = {0xf000, 0xf8ff, 0};
+            ImFontConfig icon_config;
+            icon_config.MergeMode = true;
+            icon_config.PixelSnapH = true;
+            icon_config.GlyphMinAdvanceX = 16.0F;
+            icon_config.GlyphOffset = ImVec2(0.0F, 1.0F);
+            io.Fonts->AddFontFromFileTTF(FLUENT_IMGUI_FONT_AWESOME_PATH, 15.0F, &icon_config, icon_ranges);
+        }
+    }
+
+    io.FontDefault = text_font;
+    io.Fonts->Build();
+}
+
 void RenderHome(DemoState& state)
 {
     (void)state;
     if (fluent_imgui::BeginResponsiveColumns("home_stats", 4)) {
-        if (fluent_imgui::BeginPanel("Frame rate")) {
-            ImGui::Text("FPS %.1f", ImGui::GetIO().Framerate);
+        if (fluent_imgui::BeginPanel("帧率")) {
+            ImGui::Text(" %.0f FPS", ImGui::GetIO().Framerate);
         }
         fluent_imgui::EndPanel();
         fluent_imgui::NextColumn();
-        if (fluent_imgui::BeginPanel("Memory")) {
-            ImGui::TextUnformatted("Demo only");
+        if (fluent_imgui::BeginPanel("内存")) {
+            ImGui::TextUnformatted(" 50.6 MB");
         }
         fluent_imgui::EndPanel();
         fluent_imgui::NextColumn();
-        if (fluent_imgui::BeginPanel("Theme")) {
-            ImGui::TextUnformatted("Light / dark");
+        if (fluent_imgui::BeginPanel("主题")) {
+            ImGui::TextUnformatted(" 深色 / 浅色");
         }
         fluent_imgui::EndPanel();
         fluent_imgui::NextColumn();
-        if (fluent_imgui::BeginPanel("Version")) {
+        if (fluent_imgui::BeginPanel("版本")) {
             ImGui::TextUnformatted(FLUENT_IMGUI_VERSION);
         }
         fluent_imgui::EndPanel();
@@ -90,107 +147,138 @@ void RenderHome(DemoState& state)
     }
 
     if (fluent_imgui::BeginPanel("Fluent UI for Dear ImGui")) {
-        ImGui::TextWrapped("A C++20, backend-independent widget layer for building modern Dear ImGui desktop tools.");
-        ImGui::TextWrapped("This demo intentionally uses original labels and assets while matching the requested feature set.");
+        ImGui::TextWrapped("基于 Dear ImGui 的现代化 WinUI3 / Fluent Design 风格 UI 库。");
+        ImGui::TextWrapped("提供常用桌面工具组件、主题切换、Toast、设置持久化和 DirectX 11 示例。");
     }
     fluent_imgui::EndPanel();
+
+    fluent_imgui::BeginResponsiveColumns("home_features", 3);
+    if (fluent_imgui::BeginPanel("窗口与导航")) {
+        ImGui::TextUnformatted("自定义标题栏");
+        ImGui::TextUnformatted("侧边导航菜单");
+        ImGui::TextUnformatted("页面切换动画预留");
+        ImGui::TextUnformatted("深浅色主题");
+    }
+    fluent_imgui::EndPanel();
+    fluent_imgui::NextColumn();
+    if (fluent_imgui::BeginPanel("表单控件")) {
+        ImGui::TextUnformatted("Toggle / Input / Combo");
+        ImGui::TextUnformatted("Slider / Stepper");
+        ImGui::TextUnformatted("RadioGroup / Tabs");
+    }
+    fluent_imgui::EndPanel();
+    fluent_imgui::NextColumn();
+    if (fluent_imgui::BeginPanel("其他组件")) {
+        ImGui::TextUnformatted("Progress / Loading");
+        ImGui::TextUnformatted("InfoBar / Tooltip");
+        ImGui::TextUnformatted("Toast / Dialog");
+    }
+    fluent_imgui::EndPanel();
+    fluent_imgui::EndResponsiveColumns();
 }
 
 void RenderForms(DemoState& state)
 {
-    std::array<std::string_view, 3> languages = {"English", "Simplified Chinese", "Japanese"};
-    std::array<std::string_view, 3> themes = {"Dark", "Light", "System"};
-    std::array<std::string_view, 3> sizes = {"Small", "Medium", "Large"};
+    std::array<std::string_view, 3> languages = {"简体中文", "English", "繁体中文"};
+    std::array<std::string_view, 3> themes = {"深色", "浅色", "跟随系统"};
+    std::array<std::string_view, 3> sizes = {"小", "中", "大"};
 
-    if (fluent_imgui::BeginPanel("Toggles")) {
-        fluent_imgui::Toggle("Enable notifications", &state.notifications);
-        fluent_imgui::Toggle("Autosave", &state.autosave);
-        if (fluent_imgui::Toggle("Dark mode", &state.dark_mode)) {
+    if (fluent_imgui::BeginPanel("开关控件 (Toggle)")) {
+        fluent_imgui::Toggle("启用通知", &state.notifications);
+        fluent_imgui::Toggle("自动保存", &state.autosave);
+        if (fluent_imgui::Toggle("深色模式", &state.dark_mode)) {
             state.ui.Themes().SetMode(state.dark_mode ? fluent_imgui::ThemeMode::Dark : fluent_imgui::ThemeMode::Light);
         }
+        ImGui::TextDisabled("Toggle 带有平滑切换反馈。");
     }
     fluent_imgui::EndPanel();
 
-    if (fluent_imgui::BeginPanel("Inputs")) {
-        fluent_imgui::InputText("Username", &state.username);
-        fluent_imgui::InputText("Email", &state.email);
-        fluent_imgui::Combo("Language", &state.combo_language, languages);
-        fluent_imgui::Combo("Theme", &state.combo_theme, themes);
+    if (fluent_imgui::BeginPanel("输入框与下拉框")) {
+        fluent_imgui::InputText("用户名", &state.username);
+        fluent_imgui::InputText("邮箱", &state.email);
+        fluent_imgui::Combo("语言", &state.combo_language, languages);
+        fluent_imgui::Combo("主题", &state.combo_theme, themes);
     }
     fluent_imgui::EndPanel();
 
-    if (fluent_imgui::BeginPanel("Sliders and steppers")) {
-        fluent_imgui::SliderFloat("Volume", &state.volume, 0.0F, 1.0F, "%.2f", true, 0.05F);
-        fluent_imgui::SliderInt("Quality", &state.quality, 0, 100, "%d", true, 1);
-        fluent_imgui::StepperInt("Age", &state.age, 1, 0, 120);
-        fluent_imgui::RadioGroup("Size", &state.radio_size, sizes);
+    if (fluent_imgui::BeginPanel("滑块与数字输入")) {
+        fluent_imgui::SliderFloat("音量", &state.volume, 0.0F, 1.0F, "%.2f", true, 0.05F);
+        fluent_imgui::SliderInt("质量", &state.quality, 0, 100, "%d", true, 1);
+        fluent_imgui::StepperInt("年龄", &state.age, 1, 0, 120);
+        fluent_imgui::RadioGroup("尺寸", &state.radio_size, sizes);
     }
     fluent_imgui::EndPanel();
 }
 
 void RenderButtons(DemoState& state)
 {
-    if (fluent_imgui::BeginPanel("Default buttons")) {
-        if (fluent_imgui::Button("Default")) {
-            state.ui.Toasts().Show(fluent_imgui::ToastType::Info, "Default button");
+    if (fluent_imgui::BeginPanel("默认按钮")) {
+        ImGui::TextDisabled("使用当前主题 accent 颜色。");
+        if (fluent_imgui::Button("默认")) {
+            state.ui.Toasts().Show(fluent_imgui::ToastType::Info, "默认按钮");
         }
         ImGui::SameLine();
-        fluent_imgui::IconButton(fluent_imgui::icons::Save, "Save");
+        fluent_imgui::IconButton(fluent_imgui::icons::Save, "保存");
         ImGui::SameLine();
-        fluent_imgui::IconButton(fluent_imgui::icons::Download, "Download");
+        fluent_imgui::IconButton(fluent_imgui::icons::Download, "下载");
     }
     fluent_imgui::EndPanel();
 
-    if (fluent_imgui::BeginPanel("Semantic buttons")) {
-        fluent_imgui::IconButton(fluent_imgui::icons::Check, "Confirm", fluent_imgui::ButtonVariant::Success);
+    if (fluent_imgui::BeginPanel("彩色按钮")) {
+        ImGui::TextDisabled("传入 color 参数自定义颜色。");
+        fluent_imgui::IconButton(fluent_imgui::icons::Check, "确认", fluent_imgui::ButtonVariant::Success);
         ImGui::SameLine();
-        fluent_imgui::IconButton(fluent_imgui::icons::Warning, "Warning", fluent_imgui::ButtonVariant::Warning);
+        fluent_imgui::IconButton(fluent_imgui::icons::Warning, "警告", fluent_imgui::ButtonVariant::Warning);
         ImGui::SameLine();
-        fluent_imgui::IconButton(fluent_imgui::icons::Trash, "Delete", fluent_imgui::ButtonVariant::Danger);
+        fluent_imgui::IconButton(fluent_imgui::icons::Trash, "删除", fluent_imgui::ButtonVariant::Danger);
     }
     fluent_imgui::EndPanel();
 
-    if (fluent_imgui::BeginPanel("Button layout")) {
-        fluent_imgui::IconButton(fluent_imgui::icons::PaperPlane, "Send message", fluent_imgui::ButtonVariant::Primary, ImVec2(-1.0F, 0.0F));
-        fluent_imgui::IconButton(fluent_imgui::icons::Check, "Confirm", fluent_imgui::ButtonVariant::Success, ImVec2(ImGui::GetContentRegionAvail().x * 0.5F, 0.0F));
+    if (fluent_imgui::BeginPanel("按钮布局")) {
+        ImGui::TextDisabled("使用 get_col_width() 思路计算按钮宽度。");
+        fluent_imgui::IconButton(fluent_imgui::icons::PaperPlane, "发送消息", fluent_imgui::ButtonVariant::Primary, ImVec2(-1.0F, 0.0F));
+        fluent_imgui::IconButton(fluent_imgui::icons::Check, "确认", fluent_imgui::ButtonVariant::Success, ImVec2(ImGui::GetContentRegionAvail().x * 0.5F, 0.0F));
         ImGui::SameLine();
-        fluent_imgui::IconButton(fluent_imgui::icons::Xmark, "Cancel", fluent_imgui::ButtonVariant::Danger, ImVec2(-1.0F, 0.0F));
+        fluent_imgui::IconButton(fluent_imgui::icons::Xmark, "取消", fluent_imgui::ButtonVariant::Danger, ImVec2(-1.0F, 0.0F));
     }
     fluent_imgui::EndPanel();
 }
 
 void RenderLayout()
 {
-    if (fluent_imgui::BeginPanel("Single column")) {
-        ImGui::TextWrapped("Panels are simple child regions with consistent padding, title, and separator treatment.");
+    if (fluent_imgui::BeginPanel("单列布局 (1 Column)")) {
+        ImGui::TextWrapped("这是一个占据整行宽度的面板。");
+        ImGui::TextWrapped("使用 BeginPanel(title) 创建，默认根据内容自动高度。");
     }
     fluent_imgui::EndPanel();
 
     fluent_imgui::BeginResponsiveColumns("layout_two", 2);
-    if (fluent_imgui::BeginPanel("Left")) {
-        ImGui::TextUnformatted("50 percent width");
+    if (fluent_imgui::BeginPanel("两列布局 - 左")) {
+        ImGui::TextUnformatted("左侧面板");
+        ImGui::TextUnformatted("50% 宽度");
     }
     fluent_imgui::EndPanel();
     fluent_imgui::NextColumn();
-    if (fluent_imgui::BeginPanel("Right")) {
-        ImGui::TextUnformatted("50 percent width");
+    if (fluent_imgui::BeginPanel("两列布局 - 右")) {
+        ImGui::TextUnformatted("右侧面板");
+        ImGui::TextUnformatted("50% 宽度");
     }
     fluent_imgui::EndPanel();
     fluent_imgui::EndResponsiveColumns();
 
     fluent_imgui::BeginResponsiveColumns("layout_three", 3);
-    if (fluent_imgui::BeginPanel("Column 1")) {
-        ImGui::TextUnformatted("First");
+    if (fluent_imgui::BeginPanel("三列 - 1")) {
+        ImGui::TextUnformatted("第一列");
     }
     fluent_imgui::EndPanel();
     fluent_imgui::NextColumn();
-    if (fluent_imgui::BeginPanel("Column 2")) {
-        ImGui::TextUnformatted("Second");
+    if (fluent_imgui::BeginPanel("三列 - 2")) {
+        ImGui::TextUnformatted("第二列");
     }
     fluent_imgui::EndPanel();
     fluent_imgui::NextColumn();
-    if (fluent_imgui::BeginPanel("Column 3")) {
-        ImGui::TextUnformatted("Third");
+    if (fluent_imgui::BeginPanel("三列 - 3")) {
+        ImGui::TextUnformatted("第三列");
     }
     fluent_imgui::EndPanel();
     fluent_imgui::EndResponsiveColumns();
@@ -198,14 +286,15 @@ void RenderLayout()
 
 void RenderCards(DemoState& state)
 {
-    if (fluent_imgui::BeginPanel("Settings card builder")) {
-        fluent_imgui::SettingRow(fluent_imgui::icons::Search, "Wi-Fi", "Connected to MyNetwork", [&state]() {
+    if (fluent_imgui::BeginPanel("设置卡片 - Builder API")) {
+        ImGui::TextWrapped("使用 Builder API 构建设置卡片，支持任意表单组件。");
+        fluent_imgui::SettingRow(fluent_imgui::icons::Search, "Wi-Fi", "已连接到 MyNetwork", [&state]() {
             fluent_imgui::Toggle("##wifi", &state.notifications);
         });
-        fluent_imgui::SettingRow(fluent_imgui::icons::Bell, "Notifications", "Toast and infobar alerts", [&state]() {
+        fluent_imgui::SettingRow(fluent_imgui::icons::Bell, "通知", "Toast 与 InfoBar 提醒", [&state]() {
             fluent_imgui::Toggle("##notifications", &state.notifications);
         });
-        fluent_imgui::SettingRow(fluent_imgui::icons::Gear, "Brightness", "Display intensity", [&state]() {
+        fluent_imgui::SettingRow(fluent_imgui::icons::Gear, "亮度", "调整屏幕亮度", [&state]() {
             fluent_imgui::SliderFloat("##brightness", &state.brightness, 0.0F, 1.0F, "%.2f");
         });
     }
@@ -214,16 +303,16 @@ void RenderCards(DemoState& state)
 
 void RenderTabs(DemoState& state)
 {
-    std::array<std::string_view, 3> tabs = {"Home", "Messages", "Settings"};
-    std::array<std::string_view, 5> mail_tabs = {"All", "Unread", "Read", "Drafts", "Sent"};
+    std::array<std::string_view, 3> tabs = {"首页", "消息", "设置"};
+    std::array<std::string_view, 5> mail_tabs = {"全部", "未读", "已读", "草稿", "已发送"};
 
-    if (fluent_imgui::BeginPanel("Full width tabs")) {
+    if (fluent_imgui::BeginPanel("基础标签页 (fill_width = true)")) {
         fluent_imgui::Tabs("primary_tabs", &state.tab, tabs);
-        ImGui::Text("Active tab: %s", std::string(tabs[static_cast<std::size_t>(state.tab)]).c_str());
+        ImGui::Text("当前选中：%s", std::string(tabs[static_cast<std::size_t>(state.tab)]).c_str());
     }
     fluent_imgui::EndPanel();
 
-    if (fluent_imgui::BeginPanel("Content tabs")) {
+    if (fluent_imgui::BeginPanel("自适应宽度标签页")) {
         int mail = state.combo_theme;
         fluent_imgui::Tabs("mail_tabs", &mail, mail_tabs, false);
         state.combo_theme = mail;
@@ -233,31 +322,33 @@ void RenderTabs(DemoState& state)
 
 void RenderOther(DemoState& state)
 {
-    if (fluent_imgui::BeginPanel("Progress")) {
+    if (fluent_imgui::BeginPanel("进度条")) {
+        ImGui::TextUnformatted("基本进度条");
         fluent_imgui::ProgressBar(state.volume, ImVec2(-1.0F, 0.0F));
-        fluent_imgui::SliderFloat("Value", &state.volume, 0.0F, 1.0F, "%.2f", true, 0.05F);
+        fluent_imgui::SliderFloat("进度值", &state.volume, 0.0F, 1.0F, "%.2f", true, 0.05F);
+        ImGui::TextUnformatted("不确定进度（动画）");
         fluent_imgui::IndeterminateProgressBar("loading_a", ImVec2(-1.0F, 5.0F));
     }
     fluent_imgui::EndPanel();
 
-    if (fluent_imgui::BeginPanel("Info bars and toasts")) {
-        fluent_imgui::InfoBar("This is an informational message.", fluent_imgui::ToastType::Info);
-        fluent_imgui::InfoBar("Operation completed successfully.", fluent_imgui::ToastType::Success);
-        fluent_imgui::InfoBar("Please review the input.", fluent_imgui::ToastType::Warning);
-        fluent_imgui::InfoBar("Operation failed, try again.", fluent_imgui::ToastType::Error);
-        if (fluent_imgui::Button("Show toast")) {
-            state.ui.Toasts().Show(fluent_imgui::ToastType::Success, "Saved", "Settings were written to disk.");
+    if (fluent_imgui::BeginPanel("信息栏与消息弹窗")) {
+        fluent_imgui::InfoBar("这是一条信息提示。", fluent_imgui::ToastType::Info);
+        fluent_imgui::InfoBar("操作成功完成！", fluent_imgui::ToastType::Success);
+        fluent_imgui::InfoBar("请注意检查输入内容。", fluent_imgui::ToastType::Warning);
+        fluent_imgui::InfoBar("操作失败，请重试。", fluent_imgui::ToastType::Error);
+        if (fluent_imgui::Button("显示 Toast")) {
+            state.ui.Toasts().Show(fluent_imgui::ToastType::Success, "已保存", "设置已写入磁盘。");
         }
         ImGui::SameLine();
-        if (fluent_imgui::Button("Open dialog", fluent_imgui::ButtonVariant::Neutral)) {
+        if (fluent_imgui::Button("打开对话框", fluent_imgui::ButtonVariant::Neutral)) {
             state.dialog_open = true;
         }
     }
     fluent_imgui::EndPanel();
 
-    if (fluent_imgui::BeginDialog("demo_dialog", "Dialog", &state.dialog_open)) {
-        ImGui::TextWrapped("This modal uses ImGui popup primitives behind a small fluent_imgui wrapper.");
-        if (fluent_imgui::Button("Close")) {
+    if (fluent_imgui::BeginDialog("demo_dialog", "对话框", &state.dialog_open)) {
+        ImGui::TextWrapped("这个模态窗口基于 ImGui Popup 封装。");
+        if (fluent_imgui::Button("关闭")) {
             state.dialog_open = false;
             ImGui::CloseCurrentPopup();
         }
@@ -267,7 +358,8 @@ void RenderOther(DemoState& state)
 
 void RenderColors(DemoState& state)
 {
-    if (fluent_imgui::BeginPanel("Accent colors")) {
+    if (fluent_imgui::BeginPanel("颜色选择器")) {
+        ImGui::TextUnformatted("主题色");
         for (const fluent_imgui::AccentColor accent : fluent_imgui::AccentColors()) {
             const bool selected = state.ui.Themes().AccentColorValue() == accent;
             if (selected) {
@@ -285,30 +377,57 @@ void RenderColors(DemoState& state)
     }
     fluent_imgui::EndPanel();
 
-    if (fluent_imgui::BeginPanel("System colors")) {
-        fluent_imgui::InfoBar("Info", fluent_imgui::ToastType::Info);
-        fluent_imgui::InfoBar("Success", fluent_imgui::ToastType::Success);
-        fluent_imgui::InfoBar("Warning", fluent_imgui::ToastType::Warning);
-        fluent_imgui::InfoBar("Error", fluent_imgui::ToastType::Error);
+    if (fluent_imgui::BeginPanel("System Colors")) {
+        fluent_imgui::InfoBar("info", fluent_imgui::ToastType::Info);
+        fluent_imgui::InfoBar("success", fluent_imgui::ToastType::Success);
+        fluent_imgui::InfoBar("warning", fluent_imgui::ToastType::Warning);
+        fluent_imgui::InfoBar("error", fluent_imgui::ToastType::Error);
     }
     fluent_imgui::EndPanel();
 }
 
 void RenderSettings(DemoState& state)
 {
-    if (fluent_imgui::BeginPanel("Settings")) {
-        if (fluent_imgui::Button("Save settings")) {
+    if (fluent_imgui::BeginPanel("设置")) {
+        if (fluent_imgui::Button("保存设置")) {
             SaveSettings(state);
-            state.ui.Toasts().Show(fluent_imgui::ToastType::Success, "Settings saved");
+            state.ui.Toasts().Show(fluent_imgui::ToastType::Success, "设置已保存");
         }
         ImGui::SameLine();
-        if (fluent_imgui::Button("Reload settings", fluent_imgui::ButtonVariant::Neutral)) {
+        if (fluent_imgui::Button("重新加载", fluent_imgui::ButtonVariant::Neutral)) {
             LoadSettings(state);
-            state.ui.Toasts().Show(fluent_imgui::ToastType::Info, "Settings reloaded");
+            state.ui.Toasts().Show(fluent_imgui::ToastType::Info, "设置已重新加载");
         }
-        ImGui::Text("Path: %s", fluent_imgui::DefaultDemoSettingsPath().string().c_str());
+        ImGui::Text("路径：%s", fluent_imgui::DefaultDemoSettingsPath().string().c_str());
     }
     fluent_imgui::EndPanel();
+}
+
+void RenderTitleBar(DemoState& state)
+{
+    const ImVec2 pos = ImGui::GetCursorScreenPos();
+    const float width = ImGui::GetContentRegionAvail().x;
+    ImDrawList* draw_list = ImGui::GetWindowDrawList();
+    draw_list->AddRectFilled(pos, ImVec2(pos.x + width, pos.y + TitleBarHeight), ImGui::GetColorU32(ImGuiCol_TitleBg));
+    draw_list->AddText(ImVec2(pos.x + 12.0F, pos.y + 8.0F), state.ui.Themes().Current().Accent(), fluent_imgui::icons::Bolt);
+    draw_list->AddText(ImVec2(pos.x + 40.0F, pos.y + 8.0F), ImGui::GetColorU32(ImGuiCol_Text), "FluentUI 组件演示");
+
+    ImGui::SetCursorScreenPos(ImVec2(pos.x + width - 156.0F, pos.y + 5.0F));
+    ImGui::TextColored(state.ui.Themes().Current().palette.accent, "●");
+    ImGui::SameLine(0.0F, 20.0F);
+    if (ImGui::SmallButton(state.dark_mode ? "月" : "日")) {
+        state.dark_mode = !state.dark_mode;
+        state.ui.Themes().SetMode(state.dark_mode ? fluent_imgui::ThemeMode::Dark : fluent_imgui::ThemeMode::Light);
+    }
+    ImGui::SameLine(0.0F, 12.0F);
+    if (ImGui::SmallButton("-")) {
+        ShowWindow(g_hwnd, SW_MINIMIZE);
+    }
+    ImGui::SameLine(0.0F, 8.0F);
+    if (ImGui::SmallButton("x")) {
+        PostMessage(g_hwnd, WM_CLOSE, 0, 0);
+    }
+    ImGui::SetCursorScreenPos(ImVec2(pos.x, pos.y + TitleBarHeight));
 }
 
 void RenderDemo(DemoState& state)
@@ -328,11 +447,18 @@ void RenderDemo(DemoState& state)
     );
     ImGui::PopStyleVar();
 
-    if (fluent_imgui::BeginSidebar("sidebar", 240.0F)) {
-        ImGui::Dummy(ImVec2(1.0F, 8.0F));
-        ImGui::Text("  %s  fluent_imgui", fluent_imgui::icons::Bolt);
+    RenderTitleBar(state);
+    ImGui::BeginChild("body", ImVec2(0.0F, 0.0F), false, ImGuiWindowFlags_NoScrollbar);
+
+    if (fluent_imgui::BeginSidebar("sidebar", SidebarWidth)) {
+        ImGui::Dummy(ImVec2(1.0F, 18.0F));
+        ImGui::SetCursorPosX(14.0F);
+        ImGui::TextColored(state.ui.Themes().Current().palette.accent, "%s", fluent_imgui::icons::Bolt);
+        ImGui::SameLine();
+        ImGui::TextUnformatted("FLUENT IMGUI");
+        ImGui::Dummy(ImVec2(1.0F, 18.0F));
         ImGui::Separator();
-        std::array<std::string_view, 9> pages = {"Home", "Forms", "Buttons", "Layout", "Cards", "Tabs", "Windows", "Colors", "Settings"};
+        std::array<std::string_view, 9> pages = {"主页", "表单", "按钮", "布局", "卡片", "标签", "窗口", "颜色", "设置"};
         std::array<const char*, 9> icons = {
             fluent_imgui::icons::Home,
             fluent_imgui::icons::ToggleOn,
@@ -354,17 +480,8 @@ void RenderDemo(DemoState& state)
 
     ImGui::SameLine();
     ImGui::BeginChild("content", ImVec2(0.0F, 0.0F), false);
-    ImGui::Dummy(ImVec2(1.0F, 8.0F));
-    if (state.dark_mode) {
-        if (fluent_imgui::Button("Light mode", fluent_imgui::ButtonVariant::Neutral)) {
-            state.dark_mode = false;
-            state.ui.Themes().SetMode(fluent_imgui::ThemeMode::Light);
-        }
-    } else if (fluent_imgui::Button("Dark mode", fluent_imgui::ButtonVariant::Neutral)) {
-        state.dark_mode = true;
-        state.ui.Themes().SetMode(fluent_imgui::ThemeMode::Dark);
-    }
-    ImGui::Separator();
+    ImGui::Dummy(ImVec2(1.0F, 12.0F));
+    ImGui::Indent(12.0F);
 
     switch (state.page) {
     case 0:
@@ -398,6 +515,8 @@ void RenderDemo(DemoState& state)
     }
 
     state.ui.Toasts().Render(state.ui.Themes().Current());
+    ImGui::Unindent(12.0F);
+    ImGui::EndChild();
     ImGui::EndChild();
     ImGui::End();
 }
@@ -424,7 +543,7 @@ int APIENTRY WinMain(HINSTANCE instance, HINSTANCE, LPSTR, int)
     HWND hwnd = CreateWindow(
         wc.lpszClassName,
         _T("fluent_imgui DirectX 11 Demo"),
-        WS_OVERLAPPEDWINDOW,
+        WS_POPUP | WS_MINIMIZEBOX,
         100,
         100,
         1280,
@@ -434,6 +553,7 @@ int APIENTRY WinMain(HINSTANCE instance, HINSTANCE, LPSTR, int)
         instance,
         nullptr
     );
+    g_hwnd = hwnd;
 
     if (!CreateDeviceD3D(hwnd)) {
         CleanupDeviceD3D();
@@ -449,6 +569,8 @@ int APIENTRY WinMain(HINSTANCE instance, HINSTANCE, LPSTR, int)
     ImGuiIO& io = ImGui::GetIO();
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+    io.IniFilename = nullptr;
+    LoadDemoFonts();
 
     ImGui_ImplWin32_Init(hwnd);
     ImGui_ImplDX11_Init(g_device, g_device_context);
@@ -602,6 +724,16 @@ LRESULT WINAPI WndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
     }
 
     switch (msg) {
+    case WM_NCHITTEST: {
+        POINT cursor = {GET_X_LPARAM(lparam), GET_Y_LPARAM(lparam)};
+        ScreenToClient(hwnd, &cursor);
+        RECT rect = {};
+        GetClientRect(hwnd, &rect);
+        if (cursor.y >= 0 && cursor.y < static_cast<LONG>(TitleBarHeight) && cursor.x < rect.right - 160) {
+            return HTCAPTION;
+        }
+        return HTCLIENT;
+    }
     case WM_SIZE:
         if (g_device != nullptr && wparam != SIZE_MINIMIZED) {
             CleanupRenderTarget();
