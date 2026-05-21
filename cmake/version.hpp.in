@@ -1,0 +1,15 @@
+#pragma once
+
+#define FLUENT_IMGUI_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define FLUENT_IMGUI_VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define FLUENT_IMGUI_VERSION_PATCH @PROJECT_VERSION_PATCH@
+#define FLUENT_IMGUI_VERSION "@PROJECT_VERSION@"
+
+namespace fluent_imgui {
+
+inline constexpr int VersionMajor = @PROJECT_VERSION_MAJOR@;
+inline constexpr int VersionMinor = @PROJECT_VERSION_MINOR@;
+inline constexpr int VersionPatch = @PROJECT_VERSION_PATCH@;
+inline constexpr const char* VersionString = "@PROJECT_VERSION@";
+
+} // namespace fluent_imgui

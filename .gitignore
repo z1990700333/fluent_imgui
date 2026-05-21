@@ -1,0 +1,26 @@
+# Build outputs
+build/
+out/
+.cache/
+CMakeUserPresets.json
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Binaries and intermediates
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.exe
+*.dll
+*.lib
+*.exp
+
+# Demo runtime state
+fluent_imgui_demo_settings.json
+imgui.ini

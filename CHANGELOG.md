@@ -1,0 +1,12 @@
+# Changelog
+
+All notable changes to fluent_imgui will be documented in this file.
+
+The project follows Semantic Versioning.
+
+## 0.1.0 - Unreleased
+
+- Initial C++20 static library target `fluent_imgui::fluent_imgui`.
+- Fluent-inspired theme, animation, layout, widget, toast, and settings modules.
+- Windows DirectX 11 demo application.
+- CMake, tests, MIT license, NOTICE, and CI workflow.
