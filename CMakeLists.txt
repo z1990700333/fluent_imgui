@@ -3,12 +3,12 @@ cmake_minimum_required(VERSION 3.25)
 project(fluent_imgui
     VERSION 0.1.0
     DESCRIPTION "A Fluent Design inspired widget library for Dear ImGui"
-    HOMEPAGE_URL "https://example.invalid/fluent_imgui"
+    HOMEPAGE_URL "https://github.com/z1990700333/fluent_imgui"
     LANGUAGES CXX
 )
 
-option(FLUENT_IMGUI_BUILD_DEMO "Build the Windows DirectX 11 demo application" ON)
-option(FLUENT_IMGUI_BUILD_TESTS "Build fluent_imgui tests" ON)
+option(FLUENT_IMGUI_BUILD_DEMO "Build the Windows DirectX 11 demo application" ${PROJECT_IS_TOP_LEVEL})
+option(FLUENT_IMGUI_BUILD_TESTS "Build fluent_imgui tests" ${PROJECT_IS_TOP_LEVEL})
 option(FLUENT_IMGUI_USE_SYSTEM_IMGUI "Use an externally provided Dear ImGui package" OFF)
 option(FLUENT_IMGUI_INSTALL "Generate install rules for fluent_imgui" OFF)
 

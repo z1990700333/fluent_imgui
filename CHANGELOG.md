@@ -4,7 +4,7 @@ All notable changes to fluent_imgui will be documented in this file.
 
 The project follows Semantic Versioning.
 
-## 0.1.0 - Unreleased
+## 0.1.0 - 2026-05-21
 
 - Initial C++20 static library target `fluent_imgui::fluent_imgui`.
 - Fluent-inspired theme, animation, layout, widget, toast, and settings modules.
@@ -18,3 +18,5 @@ The project follows Semantic Versioning.
 - Local visual validation scripts for capture and image-difference reports.
 - Fluent motion pass for public widgets and the DX11 demo, covering hover,
   press, selected, value, toast, tooltip, dialog, and page-transition feedback.
+- Chinese documentation for FetchContent integration, API overview, and demo
+  validation.
